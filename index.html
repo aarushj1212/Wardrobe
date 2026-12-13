@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My wardrobe outfits</title>
+<meta name="claude:search" content="A phone-friendly wardrobe picker listing clothing items by type: sweaters, jackets, jeans and shoes. Tap any item to see every outfit that uses it, with the other pieces and why the combination works. Like a capsule wardrobe or outfit planner with colour-swatch garment icons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#161412);--card:light-dark(#fff,#221f1c);--ink:light-dark(#1b1916,#f2eee8);--mute:light-dark(#6b655d,#a39c92);--line:light-dark(#e2ddd5,#36312c);--acc:#e8641b;--accs:light-dark(#fde6d6,#3f2414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 8px}
+h1{font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
+header p{color:var(--mute);margin:8px 0 0}
+h2{font-size:20px;font-weight:800;margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-size:14px;font-weight:400;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:64px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.item:focus-visible,.pc:focus-visible,#clear:focus-visible,#back:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.item svg{flex:none;width:40px;height:40px}
+.item b{display:block;font-weight:600;font-size:15px;line-height:1.2}
+.item i{font-style:normal;font-size:13px;color:var(--mute)}
+.item[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
+#res{margin-top:30px;padding:20px 0 40px;border-top:2px solid var(--ink)}
+#res h2{margin-top:0;font-size:clamp(24px,6vw,32px);line-height:1.1;display:block}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+#back,#clear{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);background:none;color:var(--ink);font:600 15px Archivo,sans-serif;cursor:pointer}
+.outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}
+.out{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line)}
+.out h3{margin:0;font-size:20px;font-weight:800;line-height:1.15}
+.out .cat{font-size:13px;color:var(--mute);margin:2px 0 12px}
+.pcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;border:2px solid transparent;background:var(--bg);color:var(--ink);font:13px/1.2 Archivo,sans-serif;text-align:center;cursor:pointer;min-height:44px}
+.pc svg{width:36px;height:36px}
+.pc.on{border-color:var(--acc);background:var(--accs)}
+.why{margin:12px 0 0;font-size:15px;color:var(--mute)}
+.alt{font-size:13px;color:var(--mute);margin:8px 0 0}
+.tips{margin-top:10px;padding-left:20px}.tips li{margin-bottom:8px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>What can I wear with it?</h1>
+<p>Tap a piece to see every outfit it belongs to. Tap a piece inside an outfit to jump to that one.</p>
+</header>
+<main id="items"></main>
+<section id="res" aria-live="polite"></section>
+<section>
+<h2>Styling tips</h2>
+<ul class="tips">
+<li><b>French tuck</b> the front of your sweater when wearing an open leather or trucker jacket, so oversized jeans and jacket don't look boxy.</li>
+<li><b>White low-tops</b> for cleaner, sharper, high-contrast looks, especially with black jeans.</li>
+<li><b>Brown high-tops</b> with warm, earthy colours (beige, brown, green, orange) or with blue jeans.</li>
+<li><b>Orange sheepskin hoodie</b> is thick, so pair it only with roomy outerwear: the leather jacket, the puffer or the trucker.</li>
+</ul>
+</section>
+</div>
+<script>
+{
+const I={
+ sw:{n:'White sweater',t:'s',c:'#f7f7f5'},
+ sb:{n:'Black sweater',t:'s',c:'#1d1d1f'},
+ se:{n:'Beige sweater',t:'s',c:'#d9c3a0'},
+ sg:{n:'Green collared sweater',t:'s',c:'#4d7a4a',col:1},
+ so:{n:'Orange sheepskin hoodie',t:'s',c:'#e8731f',hood:1},
+ jc:{n:'Beige corduroy bomber',t:'j',c:'#cdb58c'},
+ jt:{n:'Black denim trucker',t:'j',c:'#2a2b2e'},
+ jl:{n:'Dark brown leather jacket',t:'j',c:'#4a2c1d'},
+ jp:{n:'Dark green puffer',t:'j',c:'#2f4a35',puff:1},
+ pu:{n:'Blue oversize jeans',t:'p',c:'#5a7fb0'},
+ pb:{n:'Black oversize jeans',t:'p',c:'#232325'},
+ fw:{n:'White low-tops',t:'f',c:'#f7f7f5'},
+ fb:{n:'Brown high-tops',t:'f',c:'#7a4b2a',high:1}
+};
+const O=[
+ ['Effortless Neutral','Clean & everyday casual','sw','jc','pu','fw','Bright, clean and approachable. The white sweater and sneakers bookend the outfit, letting the texture of the corduroy bomber stand out.'],
+ ['Monochrome Street','Clean & everyday casual','sb','jt','pb','fw','An all-black base elongates your frame and looks sleek, while the crisp white sneakers keep it from feeling too heavy.'],
+ ['Autumn Tones','Earthy & cozy','se','jl','pu','fb','Brown, beige and denim blue is a classic, foolproof palette. Matching the brown high-tops to the leather jacket ties the look together.'],
+ ['Tonal Green','Earthy & cozy','sg','jp','pb','fw','Layering two shades of green adds depth without clashing. Black jeans keep the focus on the upper half.'],
+ ['Pop of Color','Bold & statement-making','so','jt','pb','fb','Let the orange hoodie be the star. Framing it with the black trucker and jeans keeps the bright orange grounded rather than overwhelming.','fw'],
+ ['Rugged Contrast','Bold & statement-making','so','jl','pu','fb','Orange and dark brown are warm, complementary tones. The heavy textures of leather and sheepskin give a bold, vintage-inspired look.'],
+ ['Preppy Streetwear','Smart-casual','sg','jc','pu','fb','The collar elevates the outfit slightly, while the corduroy bomber and brown sneakers keep it relaxed and earthy.'],
+ ['Sharp Contrast','Smart-casual','sw','jl','pb','fw','High contrast between the crisp white sweater and shoes and the dark leather and black denim looks intentional and put-together.'],
+ ['Cozy Puffer Fit','Cold weather','se','jp','pu','fb','Dark green and beige are natural partners. High-tops work great with baggy jeans in the cold so your ankles stay covered.'],
+ ['Winter Warmth','Cold weather','sb','jp','pb','fw','Simple, warm and functional. The dark green puffer adds just enough colour to an otherwise all-black outfit.']
+].map(a=>({n:a[0],cat:a[1],p:[a[2],a[3],a[4],a[5]],why:a[6],alt:a[7]}));
+const T=[['s','Sweaters & hoodie'],['j','Jackets'],['p','Jeans'],['f','Shoes']];
+const st='stroke="rgba(0,0,0,.45)" stroke-width="1.5" stroke-linejoin="round"';
+function icon(k){const x=I[k],c=x.c;
+ if(x.t=='s')return `<svg viewBox="0 0 48 48"><path d="M17 8 L8 13 L4 28 L10 30 L13 21 L13 42 L35 42 L35 21 L38 30 L44 28 L40 13 L31 8 Q24 13 17 8Z" fill="${c}" ${st}/>${x.hood?`<path d="M17 8 Q16 1 24 1 Q32 1 31 8 Q24 14 17 8Z" fill="${c}" ${st}/><path d="M21 20v8M27 20v8" ${st} stroke="rgba(0,0,0,.35)"/>`:''}${x.col?`<path d="M17 8 L22 15 L24 11 L26 15 L31 8" fill="#fff" ${st}/>`:''}<path d="M13 39h22" stroke="rgba(0,0,0,.25)" stroke-width="2"/></svg>`;
+ if(x.t=='j')return `<svg viewBox="0 0 48 48"><path d="M16 6 L7 11 L4 40 L11 41 L13 22 L13 43 L35 43 L35 22 L37 41 L44 40 L41 11 L32 6 L28 9 L24 20 L20 9Z" fill="${c}" ${st}/><path d="M24 20V43" ${st}/>${x.puff?`<path d="M6 19h9M33 19h9M13 28h22M13 35h22M5 30h8M35 30h8" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>`:`<path d="M16 6 L20 9 L18 16 L13 13M32 6 L28 9 L30 16 L35 13" fill="none" ${st}/>`}</svg>`;
+ if(x.t=='p')return `<svg viewBox="0 0 48 48"><path d="M13 4 H35 L39 45 H27 L24 18 L21 45 H9Z" fill="${c}" ${st}/><path d="M13 9H35M24 9V18M17 9q1 5-4 6M31 9q-1 5 4 6" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/></svg>`;
+ return x.high?`<svg viewBox="0 0 48 48"><path d="M10 10 H22 L24 26 Q38 27 43 34 L43 40 H5 L5 30Z" fill="${c}" ${st}/><path d="M5 40H43V44H5Z" fill="#f2ece2" ${st}/><path d="M13 15h7M13 20h8" stroke="#f2ece2" stroke-width="1.6"/></svg>`
+ :`<svg viewBox="0 0 48 48"><path d="M6 22 Q14 18 22 21 L27 24 Q39 26 43 32 L43 37 H5Z" fill="${c}" ${st}/><path d="M5 37H43V42H5Z" fill="#dcd6cc" ${st}/><path d="M18 23l3 4M22 24l3 4" stroke="rgba(0,0,0,.4)" stroke-width="1.4"/></svg>`;}
+const uses=k=>O.filter(o=>o.p.includes(k)||o.alt==k);
+const box=document.getElementById('items'),res=document.getElementById('res');
+box.innerHTML=T.map(([t,l])=>{const ks=Object.keys(I).filter(k=>I[k].t==t);return `<h2>${l}<small>${ks.length}</small></h2><div class="grid">${ks.map(k=>`<button class="item" id="it-${k}" data-k="${k}" aria-pressed="false">${icon(k)}<span><b>${I[k].n}</b><i>${uses(k).length} outfits</i></span></button>`).join('')}</div>`}).join('');
+function card(o,sel){return `<article class="out"><h3>${o.n}</h3><div class="cat">${o.cat}</div><div class="pcs">${o.p.map(k=>`<button class="pc${k==sel?' on':''}" data-k="${k}" aria-label="${I[k].n}">${icon(k)}<span>${I[k].n.replace(/ (sweater|hoodie|jacket)$/,'').replace(' oversize','')}</span></button>`).join('')}</div>${o.alt?`<p class="alt">Also works with ${o.alt==sel?'<b>':''}${I[o.alt].n}${o.alt==sel?'</b>':''} instead of ${I[o.p[3]].n}.</p>`:''}<p class="why">${o.why}</p></article>`}
+let cur=null;try{cur=localStorage.getItem('wd-sel')}catch(e){}
+if(!I[cur])cur=null;
+function show(k,scroll){cur=k;try{k?localStorage.setItem('wd-sel',k):localStorage.removeItem('wd-sel')}catch(e){}
+ box.querySelectorAll('.item').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));
+ const list=k?uses(k):O;
+ res.innerHTML=k?`<h2>${list.length} outfits with your ${I[k].n.toLowerCase()}</h2><div class="btns"><button id="clear">Show all outfits</button><button id="back">Back to items</button></div><div class="outs">${list.map(o=>card(o,k)).join('')}</div>`
+ :`<h2>All ${O.length} outfits</h2><div class="outs">${O.map(o=>card(o)).join('')}</div>`;
+ if(scroll)res.scrollIntoView({block:'start'});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;show(cur==k&&b.classList.contains('item')?null:k,true);return}
+ if(e.target.closest('#clear'))show(null,false);
+ if(e.target.closest('#back'))box.scrollIntoView({block:'start'});});
+show(cur,false);
+}
+</script>
+</body>
+</html>
